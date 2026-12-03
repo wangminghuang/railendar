@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2024 — 2027 校历</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app" v-cloak>
+  <h1 class="cal-title">2024 — 2027 校历</h1>
+
+  <main class="board">
+    <div class="scroller" ref="scroller">
+      <div class="timeline" aria-label="校历时间线">
+        <table class="cal-table" :style="{ width: tableWidth + 'px' }">
+          <colgroup>
+            <col class="col-label">
+            <col v-for="(c, i) in columns" :key="'col' + i" class="col-week">
+          </colgroup>
+
+          <thead>
+            <tr class="year-row">
+              <th class="corner-label sticky-col">年份</th>
+              <th v-for="(g, i) in yearGroups" :key="'y' + i"
+                  :class="['year-cell', g.cls]" :colspan="g.span">
+                <span class="pin-label">{{ g.label }}</span>
+              </th>
+            </tr>
+
+            <tr class="band-row">
+              <th class="corner-label sticky-col">学期</th>
+              <th v-for="(g, i) in bandGroups" :key="'b' + i"
+                  :class="['band-cell', g.cls, { 'band-gap': !g.sem }]" :colspan="g.span">
+                <span class="pin-label">{{ g.label }}</span>
+              </th>
+            </tr>
+
+            <tr class="month-row">
+              <th class="corner-label sticky-col">月份</th>
+              <th v-for="(g, i) in monthGroups" :key="'m' + i"
+                  :class="['month-cell', g.cls]" :colspan="g.span">{{ g.label }}</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr v-for="(wd, rowIdx) in weekdays" :key="wd">
+              <th class="weekday-head sticky-col" scope="row"
+                  :class="{ selected: selRow === rowIdx }">{{ wd }}</th>
+              <td v-for="(col, colIdx) in columns" :key="'d' + rowIdx + '-' + colIdx"
+                  :class="dayCellClass(col, rowIdx)"
+                  @click="selectDate(col, rowIdx, colIdx)">
+                <template v-if="col.sem && holidayOf(col, rowIdx)">
+                  <span class="day-num">{{ dayNumber(col, rowIdx) }}</span>
+                  <span class="holiday-name">{{ holidayOf(col, rowIdx) }}</span>
+                </template>
+                <template v-else-if="col.sem && isToday(col, rowIdx)">
+                  <span class="day-num">{{ dayNumber(col, rowIdx) }}</span>
+                  <span class="today-tag">今天</span>
+                </template>
+                <template v-else>{{ dayNumber(col, rowIdx) }}</template>
+              </td>
+            </tr>
+
+            <tr class="week-row-tr">
+              <th class="row-label sticky-col" scope="row">周次</th>
+              <td v-for="(col, colIdx) in columns" :key="'w' + colIdx"
+                  :class="weekCellClass(col).concat(selCol === colIdx ? ['selected'] : [])">
+                {{ weekLabel(col) }}
+              </td>
+            </tr>
+
+            <tr class="content-row-tr">
+              <th class="row-label sticky-col" scope="row">内容</th>
+              <td v-for="(g, i) in contentGroups" :key="'c' + i"
+                  :class="g.cls" :colspan="g.span">{{ g.text }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <section class="train-panel">
+    <div class="panel-head">
+      <h2 class="panel-title">12306 车次查询</h2>
+      <p class="panel-sub">先选择出发地与到达地，再点击上方校历中的日期查询当天车次</p>
+    </div>
+
+    <div class="station-row">
+      <div class="station-field">
+        <label>出发地</label>
+        <input ref="fromInput" v-model="fromQuery" type="text" autocomplete="off"
+               placeholder="站名或拼音，如 天津 / tianjin"
+               @input="onStationInput('from')"
+               @focus="onStationInput('from')"
+               @keydown.enter.prevent="resolveStation('from')"
+               @blur="onBlurStation('from')">
+        <ul class="suggest" v-if="showFrom && fromSuggestions.length">
+          <li v-for="s in fromSuggestions" :key="'f' + s.c" @mousedown.prevent="chooseStation('from', s)">
+            <span class="suggest-name">{{ s.n }}</span>
+            <span class="suggest-pinyin">{{ s.p }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <button class="swap-btn" type="button" title="交换出发地与到达地" @click="swapStations">⇄</button>
+
+      <div class="station-field">
+        <label>到达地</label>
+        <input ref="toInput" v-model="toQuery" type="text" autocomplete="off"
+               placeholder="站名或拼音，如 北京 / beijing"
+               @input="onStationInput('to')"
+               @focus="onStationInput('to')"
+               @keydown.enter.prevent="resolveStation('to')"
+               @blur="onBlurStation('to')">
+        <ul class="suggest" v-if="showTo && toSuggestions.length">
+          <li v-for="s in toSuggestions" :key="'t' + s.c" @mousedown.prevent="chooseStation('to', s)">
+            <span class="suggest-name">{{ s.n }}</span>
+            <span class="suggest-pinyin">{{ s.p }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <button class="query-btn" type="button" :disabled="!canQuery" @click="queryTrains">查询</button>
+    </div>
+
+    <div class="query-meta">
+      <span v-if="selectedDate">已选日期：{{ selectedDate }}</span>
+      <span v-if="presale.end">12306 当前预售期：{{ presale.start }} ~ {{ presale.end }}</span>
+    </div>
+
+    <div class="result-area">
+      <div class="state" v-if="loading">正在查询 {{ selectedDate }} 的车次…</div>
+      <div class="state error" v-else-if="error">{{ error }}</div>
+      <div class="state" v-else-if="queried && !trains.length">没有查询到车次</div>
+      <div class="state tip" v-else-if="!queried">请先选择出发地、到达地，再点击校历中的日期</div>
+
+      <div class="train-table-wrap" v-if="!loading && !error && trains.length">
+        <div class="train-summary">{{ queryLabel }} · 共 {{ trains.length }} 趟</div>
+        <table class="train-table">
+          <thead>
+            <tr>
+              <th>车次</th>
+              <th>出发站</th>
+              <th>到达站</th>
+              <th>出发</th>
+              <th>到达</th>
+              <th>历时</th>
+              <th>二等座</th>
+              <th>一等座</th>
+              <th>商务座</th>
+              <th>无座</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="t in trains" :key="t.code + t.depart + t.fromCode">
+              <td class="train-code">{{ t.code }}</td>
+              <td>{{ t.fromStation }}</td>
+              <td>{{ t.toStation }}</td>
+              <td>{{ t.depart }}</td>
+              <td>{{ t.arrive }}</td>
+              <td>{{ t.duration }}</td>
+              <td :class="seatClass(t.seats.ze)">{{ fmtSeat(t.seats.ze) }}</td>
+              <td :class="seatClass(t.seats.zy)">{{ fmtSeat(t.seats.zy) }}</td>
+              <td :class="seatClass(t.seats.swz)">{{ fmtSeat(t.seats.swz) }}</td>
+              <td :class="seatClass(t.seats.wz)">{{ fmtSeat(t.seats.wz) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="panel-foot">车次与余票数据来自中国铁路 12306，仅供参考，请以 12306 官方页面为准。</p>
+  </section>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/vendor/vue.global.prod.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

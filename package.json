@@ -1,0 +1,12 @@
+{
+  "name": "tjlg-calendar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "天津理工大学 2024—2027 校历与 12306 车次查询",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

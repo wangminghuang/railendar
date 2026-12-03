@@ -1,0 +1,599 @@
+/* ==========================================================================
+   校历工具网站 —— 全局样式
+   连续时间线：每个学期一套主题色，未排期的周显示为灰色
+   ========================================================================== */
+
+:root {
+  --bg-1: #2b2b2f;
+  --bg-2: #3a3a40;
+  --bg-3: #4a4a52;
+
+  --c-border: #dcdcdc;
+
+  --font-main: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+}
+
+/* ============================ 学期主题色 ============================
+   --band  学期色带
+   --head  年份行
+   --month 月份行
+   --day   普通日期格
+   --alt   周末日期格
+   --exam      考试周日期格（同色系加深）
+   --exam-alt  考试周周末 / 周次格
+   --hol   节假日格 / 强调色
+   --txt   日期文字
+   ==================================================================== */
+.c-t1 { --band: #b8291e; --head: #a3221a; --month: #c94a30; --day: #fdeadd; --alt: #fbdcc9; --exam: #f6bd9a; --exam-alt: #f0a97f; --hol: #e2541c; --txt: #7b2114; }
+.c-t2 { --band: #23795f; --head: #1f6b57; --month: #2b8a6c; --day: #e6f5ee; --alt: #d5ecdf; --exam: #b3e0cb; --exam-alt: #9dd3ba; --hol: #2f9e79; --txt: #14503f; }
+.c-t3 { --band: #245c8b; --head: #1f4f7a; --month: #2d6b9e; --day: #e8f1f9; --alt: #d7e6f3; --exam: #bfd8ef; --exam-alt: #a9c9e7; --hol: #3b82c4; --txt: #17405f; }
+.c-t4 { --band: #654a8a; --head: #5b3f7d; --month: #735a9b; --day: #f1ebf8; --alt: #e4daf1; --exam: #d5c5ea; --exam-alt: #c4afe0; --hol: #8a63c0; --txt: #4a3369; }
+.c-t5 { --band: #96651a; --head: #8a5a13; --month: #a5761f; --day: #fdf3de; --alt: #f7e7c9; --exam: #f4dcaa; --exam-alt: #eece8c; --hol: #d0912a; --txt: #6b4510; }
+
+/* 未排期 */
+.c-none { --band: #5a5a5a; --head: #4c4c4c; --month: #5f5f5f; --day: #ededed; --alt: #e4e4e4; --exam: #e0e0e0; --exam-alt: #d8d8d8; --hol: #a8a8a8; --txt: #9a9a9a; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { height: 100%; }
+
+body {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-main);
+  color: #fff;
+  background: linear-gradient(175deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================ 标题 ============================ */
+.cal-title {
+  flex: 0 0 auto;
+  text-align: center;
+  padding: 30px 0 22px;
+  font-size: clamp(17px, 2vw, 23px);
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+}
+
+/* ============================ 校历区 ============================ */
+.board {
+  flex: 1 0 auto;
+  padding-bottom: 26px;
+}
+
+.scroller {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0;              /* 页面左右不留边距 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .4) rgba(255, 255, 255, .08);
+}
+
+.scroller::-webkit-scrollbar { height: 11px; }
+.scroller::-webkit-scrollbar-track { background: rgba(255, 255, 255, .08); border-radius: 6px; }
+.scroller::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .38);
+  border-radius: 6px;
+}
+.scroller::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .6); }
+
+.timeline { width: max-content; }
+
+/* ---------------------------- 表格 ---------------------------- */
+.col-label { width: 96px; }
+.col-week  { width: 50px; }
+
+.cal-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid rgba(0, 0, 0, .18);
+  background: #fff;
+  table-layout: fixed;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .45);
+}
+
+.cal-table th,
+.cal-table td {
+  border-right: 1px solid rgba(0, 0, 0, .1);
+  border-bottom: 1px solid rgba(0, 0, 0, .1);
+  text-align: center;
+  vertical-align: middle;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+}
+
+/* ---- 左侧表头标签格（年份 / 学期 / 月份） ---- */
+.corner-label {
+  width: 96px;
+  min-width: 96px;
+  background: #2f2f33;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-indent: 3px;
+  white-space: nowrap;
+}
+
+/* ---- 学期色带 ---- */
+.cal-table th.band-cell {
+  height: 30px;
+  padding: 0 12px;
+  background: var(--band);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-align: center;
+  text-indent: 1px;
+  white-space: nowrap;
+  overflow: visible;
+  border-bottom: 2px solid rgba(0, 0, 0, .38);
+}
+
+.band-cell.c-none {
+  color: #e0e0e0;
+  font-weight: 500;
+}
+
+/* 年份 / 学期标签：色带很宽时吸附在左侧标签列右边，滚动中也可见 */
+.pin-label {
+  position: sticky;
+  left: 104px;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ---- 年份行（第一行，每年一条颜色） ---- */
+.cal-table th.year-cell {
+  height: 32px;
+  background: #34343a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-align: left;
+  padding-left: 12px;
+}
+
+.y-0 { background: #3d5a80; }
+.y-1 { background: #6b4f8a; }
+.y-2 { background: #2f6f5e; }
+.y-3 { background: #8a5a2b; }
+.y-4 { background: #7a3f4a; }
+
+.month-cell {
+  height: 26px;
+  background: var(--month);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.month-cell.c-none { color: #ececec; }
+
+/* ---- 左侧星期列（滚动吸附） ---- */
+.weekday-head {
+  width: 96px;
+  min-width: 96px;
+  height: 40px;
+  background: #2f2f33;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+
+/* ---- 日期单元格 ---- */
+.day-cell {
+  height: 40px;
+  background: var(--day);
+  color: var(--txt);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* 周末列略深（放在 .holiday 之前，保证节假日色优先级更高） */
+.day-cell.weekend {
+  background: var(--alt);
+}
+
+/* 未排期：整列灰底，数字用中灰，一眼能看出「这段还没出校历」 */
+.day-cell.uncovered {
+  background: #dedede;
+  color: #8f8f8f;
+  font-weight: 500;
+}
+
+/* 节假日 */
+.day-cell.holiday {
+  background: var(--hol);
+  color: #fff;
+}
+
+/* 考试周：用该学期主题色加深一档，跟教学周一眼区分开 */
+.day-cell.exam-week {
+  background: var(--exam);
+}
+
+.day-cell.exam-week.weekend {
+  background: var(--exam-alt);
+}
+
+.week-num.exam-week {
+  background: var(--exam-alt);
+}
+
+/* 当前日期：彩虹色高亮，最显眼的一格（放在最后，优先级最高） */
+.day-cell.today {
+  background: linear-gradient(
+    135deg,
+    #ff2d55 0%, #ff9500 18%, #ffd60a 36%,
+    #34c759 54%, #32ade6 72%, #7d5fff 88%, #ff2d55 100%
+  );
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .9);
+  animation: today-rainbow 6s linear infinite;
+}
+
+.day-cell.today .day-num {
+  display: block;
+  font-size: 13px;
+  line-height: 1.05;
+}
+
+.day-cell.today .today-tag {
+  display: block;
+  font-size: 8px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: 0;
+  opacity: .98;
+}
+
+@keyframes today-rainbow {
+  from { filter: hue-rotate(0deg); }
+  to   { filter: hue-rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-cell.today { animation: none; }
+}
+
+.day-cell.holiday .day-num {
+  display: block;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.day-cell.holiday .holiday-name {
+  display: block;
+  font-size: 9px;
+  line-height: 1.1;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: .96;
+}
+
+/* ---- 周次行 ---- */
+.row-label {
+  width: 96px;
+  min-width: 96px;
+  height: 30px;
+  background: #2f2f33;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.week-num {
+  height: 30px;
+  background: #fff;
+  color: var(--hol);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.week-num.vac-num { font-size: 10px; }
+
+.week-num.c-none { color: #b5b5b5; }
+
+/* ---- 内容行 ---- */
+.content-cell {
+  height: 34px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  white-space: nowrap;
+}
+
+.content-cell.type-teaching { color: #1f7a3d; }
+.content-cell.type-exam     { color: #c22f1b; }
+.content-cell.type-winter   { color: #2a6da8; }
+.content-cell.type-summer   { color: #b8720f; }
+.content-cell.c-none {
+  color: #a8a8a8;
+  letter-spacing: 1px;
+  font-weight: 600;
+  text-align: left;
+  padding-left: 12px;
+}
+
+/* ============================ 日期选中 ============================ */
+.day-cell {
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 悬停：描一圈细边，提示这一格可以点 */
+.day-cell:hover {
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .38);
+}
+
+/* 选中：深色内框再套一层白边，节假日 / 今天 / 未排期的底色上都能看清 */
+.day-cell.selected {
+  box-shadow:
+    inset 0 0 0 2px #1b1b1f,
+    inset 0 0 0 3px rgba(255, 255, 255, .85);
+  position: relative;
+  z-index: 1;
+}
+
+/* 对应的周次与星期标签一起亮起 */
+.week-num.selected,
+.weekday-head.selected {
+  background: #1b1b1f;
+  color: #ffd86b;
+}
+
+/* ============================ 车次查询面板 ============================ */
+[v-cloak] { display: none; }
+
+.train-panel {
+  flex: 0 0 auto;
+  width: min(1100px, calc(100% - 32px));
+  margin: 18px auto 40px;
+  padding: 20px 22px 22px;
+  background: rgba(28, 28, 32, .92);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 14px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .45);
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fff;
+}
+
+.panel-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, .55);
+}
+
+/* ---- 两个输入框 ---- */
+.station-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.station-field {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.station-field label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, .7);
+}
+
+.station-field input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .07);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s, background .15s;
+}
+
+.station-field input::placeholder { color: rgba(255, 255, 255, .35); }
+.station-field input:focus {
+  border-color: #5b9bd5;
+  background: rgba(255, 255, 255, .11);
+}
+
+.swap-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.swap-btn:hover { background: rgba(255, 255, 255, .16); }
+
+.query-btn {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 22px;
+  border: 1px solid #3b82c4;
+  border-radius: 10px;
+  background: #2d6b9e;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: background .15s, opacity .15s;
+}
+
+.query-btn:hover:not(:disabled) { background: #3b82c4; }
+
+.query-btn:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+
+/* ---- 车站联想 ---- */
+.suggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  background: #222226;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 10px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .5);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.suggest li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.suggest li:hover { background: rgba(91, 155, 213, .28); }
+.suggest-pinyin { color: rgba(255, 255, 255, .45); font-size: 12px; }
+
+/* ---- 查询状态与结果 ---- */
+.query-meta {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  min-height: 16px;
+  margin: 14px 0 10px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, .55);
+}
+
+.state {
+  padding: 18px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, .6);
+  background: rgba(255, 255, 255, .04);
+  border-radius: 10px;
+}
+
+.state.error {
+  color: #ff9a8a;
+  background: rgba(226, 84, 28, .12);
+}
+
+.train-summary {
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, .6);
+}
+
+.train-table-wrap { overflow-x: auto; }
+
+.train-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.train-table th {
+  padding: 10px 8px;
+  background: #2f2f33;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.train-table td {
+  padding: 10px 8px;
+  text-align: center;
+  color: #333;
+  border-bottom: 1px solid rgba(0, 0, 0, .07);
+  white-space: nowrap;
+}
+
+.train-table tbody tr:nth-child(even) td { background: #f7f7f8; }
+.train-table tbody tr:hover td { background: #eef4fb; }
+
+.train-code { color: #1f4f7a; font-weight: 700; }
+.seat-yes { color: #1f7a3d; font-weight: 700; }
+.seat-no  { color: #b0b0b0; }
+.seat-num { color: #c22f1b; font-weight: 700; }
+.seat-none { color: #b0b0b0; }
+
+.panel-foot {
+  margin-top: 14px;
+  font-size: 11px;
+  text-align: center;
+  color: rgba(255, 255, 255, .35);
+}
+
+/* ============================ 响应式 ============================ */
+@media (max-width: 720px) {
+  .cal-title { padding: 20px 0 14px; letter-spacing: 2px; }
+  .cal-table th, .cal-table td { font-size: 11px; }
+
+  .train-panel { padding: 16px 14px 18px; }
+  .station-row { flex-direction: column; align-items: stretch; }
+  .swap-btn { align-self: center; transform: rotate(90deg); }
+}
